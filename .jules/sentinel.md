@@ -1,3 +1,7 @@
+## 2024-06-25 - [Sensitive Token UI Rehydration]
+**Vulnerability:** The raw JWT authentication token `storedAuthToken` was being rehydrated into the UI state variable `formToken` upon view appearance (`.onAppear`), exposing sensitive credentials unnecessarily in the UI.
+**Learning:** Declarative UI state meant for forms should not proactively store active credentials. Passing sensitive state down into text fields (even `SecureField`) when unnecessary risks unauthorized viewing or logging if the UI component state is serialized.
+**Prevention:** Avoid pre-filling form state with sensitive tokens. Instead, implement backend logic that falls back to the secure stored token (e.g., from Keychain) during submission if the user leaves the token form field blank, and ensure UI states for tokens are explicitly wiped post-use.
 ## 2026-03-07 - [Insecure Default URL Scheme]
 **Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
 **Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.
