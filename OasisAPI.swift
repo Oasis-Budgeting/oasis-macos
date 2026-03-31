@@ -511,6 +511,21 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let url = makeURL(path: "/auth/login") else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        if url.scheme != "https" {
+            let isLocal = url.host == "localhost" ||
+                          url.host == "127.0.0.1" ||
+                          (url.host?.hasPrefix("192.168.") == true) ||
+                          (url.host?.hasPrefix("10.") == true)
+
+            if !isLocal {
+                throw OasisAPIError.server("Authentication over unencrypted HTTP is only allowed on local networks.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
