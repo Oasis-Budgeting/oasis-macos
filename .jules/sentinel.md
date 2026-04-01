@@ -1,3 +1,8 @@
+## 2026-04-01 - [Unencrypted Credential Transmission]
+**Vulnerability:** The `login` function in the API client sent user credentials over plaintext HTTP if the configured server URL used the `http` scheme and was not a local network address.
+**Learning:** Sending authentication data over unencrypted connections exposes credentials to interception. Always enforce HTTPS for sensitive operations like login, unless communicating with trusted local development environments (e.g., `localhost` or local IPs).
+**Prevention:** Implement an explicit URL scheme and host check within authentication functions to throw an error and abort the request if `http` is used for external networks.
+
 ## 2026-03-07 - [Insecure Default URL Scheme]
 **Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
 **Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.

@@ -511,6 +511,21 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        if let url = makeURL(path: "/auth/login"), url.scheme == "http" {
+            let host = url.host ?? ""
+            let isLocal = host == "localhost" || host == "127.0.0.1" || host == "::1" ||
+                          host.hasPrefix("192.168.") || host.hasPrefix("10.") ||
+                          (host.hasPrefix("172.") && {
+                              let parts = host.split(separator: ".")
+                              guard parts.count >= 2, let second = Int(parts[1]) else { return false }
+                              return (16...31).contains(second)
+                          }())
+
+            if !isLocal {
+                throw OasisAPIError.server("Insecure connection: HTTPS is required for login on non-local networks.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
