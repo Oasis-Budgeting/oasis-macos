@@ -511,6 +511,24 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        // Security check: Prevent sending credentials over unencrypted HTTP unless it's a local network address
+        if let url = makeURL(path: "/auth/login"), url.scheme == "http" {
+            let host = url.host ?? ""
+            let isLocalhost = host == "localhost" || host == "127.0.0.1" || host == "[::1]" || host == "::1"
+            var isPrivateIP = false
+            let parts = host.split(separator: ".")
+            if parts.count == 4, parts.allSatisfy({ Int($0) != nil }) {
+                if let first = Int(parts[0]), let second = Int(parts[1]) {
+                    if first == 10 || (first == 192 && second == 168) || (first == 172 && second >= 16 && second <= 31) {
+                        isPrivateIP = true
+                    }
+                }
+            }
+            if !isLocalhost && !isPrivateIP {
+                throw OasisAPIError.server("Insecure HTTP connection is not allowed for external networks. Please use HTTPS.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
