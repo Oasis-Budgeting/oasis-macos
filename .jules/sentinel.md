@@ -1,3 +1,8 @@
+## 2026-03-07 - [Missing Local Network Validation for Insecure HTTP]
+**Vulnerability:** The client lacked robust local network validation when determining whether to allow insecure HTTP connections for local self-hosted setups, which could expose credentials over external networks.
+**Learning:** When whitelisting insecure HTTP for local network environments, all standard local IP ranges (including `172.16.0.0/12` and IPv6 `::1`) must be explicitly and strictly validated via octet parsing or robust IP checking, avoiding naive string operations that can be bypassed.
+**Prevention:** Always use comprehensive IP address block checks (validating all segments) rather than assuming typical configurations, and deny insecure connections by default if the host doesn't strictly match a known local range.
+
 ## 2026-03-07 - [Insecure Default URL Scheme]
 **Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
 **Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.
