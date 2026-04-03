@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## 2024-05-24 - Unencrypted HTTP Credential Transmission
+**Vulnerability:** The application was sending plain-text credentials (email and password) to the server via unencrypted HTTP over the network, exposing them to network sniffing and man-in-the-middle attacks when not connected to a local trusted network.
+**Learning:** Checking against local address structures prevents enforcing `https` requirements inappropriately in self-hosted isolated environments. Additionally, string prefix matching is an anti-pattern as it mistakenly matches valid domains (e.g. `10.example.com`). Strict octet parsing is the only robust method.
+**Prevention:** Utilize robust IP address parsing and checking techniques (like strict octet parsing for `AF_INET`) to identify local subnets instead of naive string matches, and enforce `https` schemes in HTTP clients for all other scenarios. Ensure UI tokens are always wiped out from memory once handled using `defer` constructs.
