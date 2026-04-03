@@ -511,12 +511,34 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        if let url = URL(string: connection.serverURL), url.scheme?.lowercased() == "http" {
+            if let host = url.host, !isLocalNetwork(host) {
+                throw OasisAPIError.server("Unencrypted HTTP connections are only allowed for local networks.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
             "password": request.password
         ]
         return try await send(path: "/auth/login", method: "POST", body: body, includeToken: false)
+    }
+
+    private func isLocalNetwork(_ host: String) -> Bool {
+        let lowerHost = host.lowercased()
+        if lowerHost == "localhost" || lowerHost == "127.0.0.1" || lowerHost == "::1" {
+            return true
+        }
+
+        var ipv4Addr = in_addr()
+        if host.withCString({ inet_pton(AF_INET, $0, &ipv4Addr) }) == 1 {
+            let ip = UInt32(bigEndian: ipv4Addr.s_addr)
+            if (ip & 0xFF000000) == 0x0A000000 { return true } // 10.0.0.0/8
+            if (ip & 0xFFF00000) == 0xAC100000 { return true } // 172.16.0.0/12
+            if (ip & 0xFFFF0000) == 0xC0A80000 { return true } // 192.168.0.0/16
+        }
+        return false
     }
 
     func fetchDashboard(month: String) async throws -> OasisDashboardResponse {
