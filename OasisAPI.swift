@@ -511,6 +511,17 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+        let scheme = components.scheme?.lowercased() ?? "https"
+        if scheme == "http" {
+            let host = components.host ?? ""
+            if !isLocalNetworkAddress(host) {
+                throw OasisAPIError.server("Sending credentials over unencrypted HTTP to a non-local network address is not allowed.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
@@ -703,6 +714,22 @@ struct OasisAPIClient {
         let from = "\(month)-01"
         let to = "\(month)-31"
         return (from, to)
+    }
+
+    private func isLocalNetworkAddress(_ host: String) -> Bool {
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".local") {
+            return true
+        }
+
+        var sin = sockaddr_in()
+        if host.withCString({ cString in inet_pton(AF_INET, cString, &sin.sin_addr) }) == 1 {
+            let ip = UInt32(bigEndian: sin.sin_addr.s_addr)
+            if (ip & 0xFF000000) == 0x0A000000 { return true } // 10.0.0.0/8
+            if (ip & 0xFFFF0000) == 0xC0A80000 { return true } // 192.168.0.0/16
+            if (ip & 0xFFF00000) == 0xAC100000 { return true } // 172.16.0.0/12
+        }
+
+        return false
     }
 }
 
