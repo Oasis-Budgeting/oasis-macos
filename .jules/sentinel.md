@@ -1,3 +1,7 @@
+## 2026-04-04 - [Insecure Network Credential Transmission]
+**Vulnerability:** The API client's `login` method could transmit credentials over plaintext HTTP if the connection URL specified an HTTP scheme and a non-local network address, risking credential interception on public/unsecured networks.
+**Learning:** Checking for safe local IP addresses requires careful IP parsing since simple prefix matching like `10.` can match external domains (e.g., `10.example.com`). URL schemes in Swift are preserved as original case, so scheme checks must be case-insensitive (e.g., `HTTP://`).
+**Prevention:** Explicitly validate URL schemes and hostnames for security-critical actions. Implement strict IPv4 address segment checking rather than simple prefix string matching, and always lowercase URL schemes when verifying `http` vs `https`.
 ## 2026-03-07 - [Insecure Default URL Scheme]
 **Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
 **Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.

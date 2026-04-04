@@ -511,6 +511,17 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        let scheme = (components.scheme ?? "https").lowercased()
+        let host = components.host ?? ""
+
+        if scheme == "http" && !isLocalNetworkHost(host) {
+            throw OasisAPIError.server("Insecure connections are not allowed for login over non-local networks.")
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
@@ -670,6 +681,23 @@ struct OasisAPIClient {
         } catch {
             throw OasisAPIError.server("Could not decode server response.")
         }
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        let h = host.lowercased()
+        if h == "localhost" || h == "127.0.0.1" || h == "::1" { return true }
+
+        let parts = h.split(separator: ".")
+        guard parts.count == 4, let first = Int(parts[0]), let second = Int(parts[1]),
+              let third = Int(parts[2]), let fourth = Int(parts[3]) else {
+            return false
+        }
+
+        if first == 10 { return true }
+        if first == 192 && second == 168 { return true }
+        if first == 172 && (16...31).contains(second) { return true }
+
+        return false
     }
 
     private func makeURL(path: String) -> URL? {
