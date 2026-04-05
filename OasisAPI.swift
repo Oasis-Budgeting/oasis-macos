@@ -511,12 +511,34 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        if let components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)),
+           let scheme = components.scheme?.lowercased(),
+           scheme == "http" {
+            guard let host = components.host, isLocalNetworkHost(host) else {
+                throw OasisAPIError.server("Insecure connection. Please use HTTPS for external networks.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
             "password": request.password
         ]
         return try await send(path: "/auth/login", method: "POST", body: body, includeToken: false)
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" { return true }
+
+        let parts = host.split(separator: ".")
+        if parts.count == 4,
+           let p0 = Int(parts[0]), let p1 = Int(parts[1]),
+           let _ = Int(parts[2]), let _ = Int(parts[3]) {
+            if p0 == 10 { return true }
+            if p0 == 192, p1 == 168 { return true }
+            if p0 == 172, p1 >= 16, p1 <= 31 { return true }
+        }
+        return false
     }
 
     func fetchDashboard(month: String) async throws -> OasisDashboardResponse {
