@@ -1,3 +1,7 @@
+## 2024-03-09 - [Insecure Login Credentials Transmission over HTTP]
+**Vulnerability:** The `login` method transmitted credentials without enforcing encryption (`https`), risking exposure if the API URL was explicitly set to an external `http` endpoint.
+**Learning:** URL validation logic for security boundaries must be fail-closed (using safe optional unwrapping like `guard let components ... else { throw ... }`), handle schemes case-insensitively, and correctly identify local networks (e.g. localhost, private IPv4s). It is critical to avoid string prefix matching (e.g., `.hasPrefix("10.")`) for IP validation, as this easily matches public domains like `10.example.com`.
+**Prevention:** Strictly enforce `https` on sensitive requests over external networks. Use robust string splitting to validate IPv4 address components independently when whitelisting local network hosts.
 ## 2026-03-07 - [Insecure Default URL Scheme]
 **Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
 **Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.
