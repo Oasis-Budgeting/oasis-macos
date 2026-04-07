@@ -510,7 +510,34 @@ enum OasisAPIError: LocalizedError {
 struct OasisAPIClient {
     let connection: OasisConnection
 
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        let h = host.lowercased()
+        if h == "localhost" || h == "127.0.0.1" || h == "::1" { return true }
+
+        let parts = h.split(separator: ".")
+        if parts.count == 4, let p0 = Int(parts[0]), let p1 = Int(parts[1]), let p2 = Int(parts[2]), let p3 = Int(parts[3]) {
+            if (0...255).contains(p0) && (0...255).contains(p1) && (0...255).contains(p2) && (0...255).contains(p3) {
+                if p0 == 10 { return true }
+                if p0 == 192 && p1 == 168 { return true }
+                if p0 == 172 && (16...31).contains(p1) { return true }
+            }
+        }
+        return false
+    }
+
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let url = URLComponents(string: connection.serverURL) else {
+            throw OasisAPIError.server("Server URL is invalid.")
+        }
+
+        let scheme = url.scheme?.lowercased()
+        if scheme != "https" {
+            let host = url.host ?? ""
+            if !isLocalNetworkHost(host) {
+                throw OasisAPIError.server("Insecure connection: HTTPS is required for external networks.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,

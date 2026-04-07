@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-05-18 - [Insecure Local Network Whitelist Parsing Bypass]
+**Vulnerability:** Whitelisting local HTTP connections using simple string matching logic like `.hasPrefix("192.168.")` could allow malicious domains starting with these numbers (e.g., `192.168.com`) to bypass the HTTPS requirement.
+**Learning:** URL host whitelists should rely on strict domain or IP parsing, not simplistic prefix matching, to prevent unintended bypasses.
+**Prevention:** Implement strict native Swift string parsing logic using `split(separator: ".")` and check array lengths and specific numeric values to identify actual IP octets when validating local network hosts.
