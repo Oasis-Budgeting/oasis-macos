@@ -511,12 +511,39 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)),
+              let host = components.host else {
+            throw OasisAPIError.server("Invalid server URL for login.")
+        }
+
+        let scheme = components.scheme?.lowercased()
+        if scheme != "https" && !isLocalNetworkHost(host) {
+            throw OasisAPIError.server("Insecure connection. Use HTTPS for external networks.")
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
             "password": request.password
         ]
         return try await send(path: "/auth/login", method: "POST", body: body, includeToken: false)
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" {
+            return true
+        }
+        let octets = host.split(separator: ".")
+        if octets.count == 4,
+           let o1 = Int(octets[0]), o1 >= 0 && o1 <= 255,
+           let o2 = Int(octets[1]), o2 >= 0 && o2 <= 255,
+           let o3 = Int(octets[2]), o3 >= 0 && o3 <= 255,
+           let o4 = Int(octets[3]), o4 >= 0 && o4 <= 255 {
+            if o1 == 10 { return true }
+            if o1 == 172 && (o2 >= 16 && o2 <= 31) { return true }
+            if o1 == 192 && o2 == 168 { return true }
+        }
+        return false
     }
 
     func fetchDashboard(month: String) async throws -> OasisDashboardResponse {

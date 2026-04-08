@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-03-10 - [Insecure Local Network Check via String Prefixing]
+**Vulnerability:** When whitelisting HTTP connections for local networks, naive implementations might use string prefix checking (e.g., `host.hasPrefix("10.")`). This allows spoofed domains like `10.attacker.com` to bypass HTTPS requirements and steal credentials during login.
+**Learning:** Domain names can easily mimic IP address structures at the start. Validating a local network address must strictly ensure it is a properly formed IPv4 address in the local ranges.
+**Prevention:** Always parse IP addresses explicitly by splitting on `.` and verifying all 4 octets are valid integers within the `0-255` range before applying local network IP rules.
