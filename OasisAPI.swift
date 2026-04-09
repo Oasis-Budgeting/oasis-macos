@@ -511,6 +511,17 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let url = makeURL(path: "/auth/login"), let host = url.host else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        let isSecure = url.scheme?.lowercased() == "https"
+        let isLocal = isLocalNetworkHost(host)
+
+        if !isSecure && !isLocal {
+            throw OasisAPIError.server("Insecure connection: Login requires HTTPS or a local network connection.")
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
@@ -703,6 +714,29 @@ struct OasisAPIClient {
         let from = "\(month)-01"
         let to = "\(month)-31"
         return (from, to)
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        let lowerHost = host.lowercased()
+        if lowerHost == "localhost" || lowerHost == "127.0.0.1" || lowerHost == "[::1]" || lowerHost == "::1" {
+            return true
+        }
+
+        let parts = lowerHost.split(separator: ".")
+        guard parts.count == 4 else { return false }
+
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4 else { return false }
+
+        for octet in octets {
+            if octet < 0 || octet > 255 { return false }
+        }
+
+        if octets[0] == 10 { return true }
+        if octets[0] == 192 && octets[1] == 168 { return true }
+        if octets[0] == 172 && (octets[1] >= 16 && octets[1] <= 31) { return true }
+
+        return false
     }
 }
 

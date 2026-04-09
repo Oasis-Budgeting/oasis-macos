@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2026-03-08 - [Insecure Default Credential Transmission (HTTP)]
+**Vulnerability:** The API client's `login` method allowed sending user credentials over unencrypted HTTP for non-local network addresses, exposing sensitive credentials to interception on public or untrusted networks.
+**Learning:** Checking for network locality using simple prefix matching (e.g. `hasPrefix("10.")`) is insecure, as it allows bypasses via similarly-structured domain names (e.g., `10.attacker.com`). It is necessary to correctly parse the IP and ensure valid integer ranges. Moreover, scheme checks must be fail-closed and case-insensitive.
+**Prevention:** Strictly enforce `https` (using `.lowercased() == "https"`) for sensitive endpoints over external networks. Use robust octet parsing for IP whitelisting to prevent spoofing.
