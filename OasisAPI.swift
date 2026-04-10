@@ -511,12 +511,41 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let url = makeURL(path: "/auth/login"), let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        let scheme = components.scheme?.lowercased()
+        let host = components.host?.lowercased() ?? ""
+
+        if scheme != "https" && !isLocalNetworkHost(host) {
+            throw OasisAPIError.server("Insecure connection. Login requires HTTPS for external networks.")
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
             "password": request.password
         ]
         return try await send(path: "/auth/login", method: "POST", body: body, includeToken: false)
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" || host.hasSuffix(".local") {
+            return true
+        }
+
+        let parts = host.split(separator: ".")
+        guard parts.count == 4 else { return false }
+
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4, octets.allSatisfy({ $0 >= 0 && $0 <= 255 }) else { return false }
+
+        if octets[0] == 10 { return true }
+        if octets[0] == 192 && octets[1] == 168 { return true }
+        if octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31 { return true }
+
+        return false
     }
 
     func fetchDashboard(month: String) async throws -> OasisDashboardResponse {
