@@ -511,12 +511,56 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        guard let url = makeURL(path: "/auth/login"),
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        if components.scheme?.lowercased() != "https" {
+            let host = components.host ?? ""
+            if !isLocalNetworkHost(host) {
+                throw OasisAPIError.server("Insecure connection: HTTPS is required for non-local login.")
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
             "password": request.password
         ]
         return try await send(path: "/auth/login", method: "POST", body: body, includeToken: false)
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        let lowercased = host.lowercased()
+        if lowercased == "localhost" || lowercased == "127.0.0.1" || lowercased == "::1" {
+            return true
+        }
+
+        let parts = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return false }
+
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4 else { return false }
+
+        guard (0...255).contains(octets[0]),
+              (0...255).contains(octets[1]),
+              (0...255).contains(octets[2]),
+              (0...255).contains(octets[3]) else {
+            return false
+        }
+
+        if octets[0] == 10 {
+            return true
+        }
+        if octets[0] == 172 && (16...31).contains(octets[1]) {
+            return true
+        }
+        if octets[0] == 192 && octets[1] == 168 {
+            return true
+        }
+
+        return false
     }
 
     func fetchDashboard(month: String) async throws -> OasisDashboardResponse {
