@@ -511,12 +511,41 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        // Enforce HTTPS unless host is explicitly local network
+        guard let url = makeURL(path: "/auth/login"), let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        let isSecure = components.scheme?.lowercased() == "https"
+        let isLocal = isLocalNetworkHost(components.host)
+
+        guard isSecure || isLocal else {
+            throw OasisAPIError.server("Insecure connection. Login requires HTTPS for external networks.")
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
             "password": request.password
         ]
         return try await send(path: "/auth/login", method: "POST", body: body, includeToken: false)
+    }
+
+    private func isLocalNetworkHost(_ host: String?) -> Bool {
+        guard let host = host else { return false }
+        if host == "localhost" || host == "127.0.0.1" || host == "::1" { return true }
+
+        let unmapped = host.replacingOccurrences(of: "::ffff:", with: "")
+        let parts = unmapped.split(separator: ".")
+        guard parts.count == 4 else { return false }
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4, octets.allSatisfy({ 0...255 ~= $0 }) else { return false }
+
+        if octets[0] == 10 { return true }
+        if octets[0] == 172 && (16...31).contains(octets[1]) { return true }
+        if octets[0] == 192 && octets[1] == 168 { return true }
+
+        return false
     }
 
     func fetchDashboard(month: String) async throws -> OasisDashboardResponse {
