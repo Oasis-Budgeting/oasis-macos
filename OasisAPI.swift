@@ -511,6 +511,18 @@ struct OasisAPIClient {
     let connection: OasisConnection
 
     func login(request: OasisLoginRequest) async throws -> OasisLoginResponse {
+        // Enforce HTTPS for external connections to protect credentials
+        let urlString = connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let components = URLComponents(string: urlString) {
+            let scheme = components.scheme?.lowercased()
+            if scheme != "https" {
+                let host = components.host ?? urlString
+                if !isLocalNetworkHost(host) {
+                    throw OasisAPIError.server("Insecure connection. External servers must use HTTPS.")
+                }
+            }
+        }
+
         let body = [
             "email": request.identifier,
             "username": request.identifier,
@@ -719,3 +731,32 @@ private struct OasisAssignBudgetResponse: Decodable {
 }
 
 private struct EmptyRequestBody: Encodable {}
+
+private func isLocalNetworkHost(_ host: String) -> Bool {
+    let h = host.lowercased()
+    if h == "localhost" || h == "127.0.0.1" || h == "::1" {
+        return true
+    }
+
+    let parts = h.split(separator: ".")
+    guard parts.count == 4 else { return false }
+
+    let octets = parts.compactMap { Int($0) }
+    guard octets.count == 4 else { return false }
+
+    for octet in octets {
+        guard octet >= 0 && octet <= 255 else { return false }
+    }
+
+    if octets[0] == 10 {
+        return true
+    }
+    if octets[0] == 192 && octets[1] == 168 {
+        return true
+    }
+    if octets[0] == 172 && (octets[1] >= 16 && octets[1] <= 31) {
+        return true
+    }
+
+    return false
+}
