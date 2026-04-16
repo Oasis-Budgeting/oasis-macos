@@ -638,6 +638,14 @@ struct OasisAPIClient {
             throw OasisAPIError.invalidBaseURL
         }
 
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+        let isLocal = isLocalNetworkHost(components.host ?? "")
+        if components.scheme?.lowercased() != "https" && !isLocal {
+            throw OasisAPIError.server("Insecure connection: HTTPS is required for non-local networks.")
+        }
+
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -703,6 +711,24 @@ struct OasisAPIClient {
         let from = "\(month)-01"
         let to = "\(month)-31"
         return (from, to)
+    }
+
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        if host == "localhost" || host == "::1" { return true }
+
+        let parts = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return false }
+
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4 else { return false }
+        guard octets.allSatisfy({ $0 >= 0 && $0 <= 255 }) else { return false }
+
+        if octets[0] == 127 { return true }
+        if octets[0] == 10 { return true }
+        if octets[0] == 172 && (16...31).contains(octets[1]) { return true }
+        if octets[0] == 192 && octets[1] == 168 { return true }
+
+        return false
     }
 }
 
