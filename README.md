@@ -95,7 +95,7 @@ Default server URL in current code:
 
 Connection behavior:
 
-- If server URL has no scheme, the client assumes `http`
+- If server URL has no scheme, the client assumes `https` for remote connections, and `http` for local IPs (`192.168.*`, `10.*`, `localhost`, etc).
 - If base URL does not end with `/api`, the client auto-prefixes `/api`
 
 Examples:

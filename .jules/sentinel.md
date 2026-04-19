@@ -1,7 +1,7 @@
 ## 2026-03-07 - [Insecure Default URL Scheme]
-**Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
-**Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.
-**Prevention:** Always default to `https` when constructing URLs from user input or configuration that lacks an explicit scheme to ensure secure communication by default.
+**Vulnerability:** The API client allowed HTTP connections and defaulted to `http` when a scheme was missing, risking unencrypted transmission of credentials and financial data over insecure networks.
+**Learning:** Defaulting to plaintext HTTP or loosely allowing any scheme can expose critical data. Security boundaries in URL construction must implement a fail-closed whitelist validation approach rather than failing open.
+**Prevention:** Always default missing schemes to `https` and enforce strict, case-insensitive scheme validation (e.g., `scheme.lowercased() == "https"`) to prevent bypassing with uppercase characters or unencrypted protocols.
 ## 2024-05-18 - [Insecure Token Storage via AppStorage]
 **Vulnerability:** The authentication token `oasis.authToken` was stored in plaintext using SwiftUI's `@AppStorage`, which writes data unencrypted to `UserDefaults`.
 **Learning:** `UserDefaults` should never be used to store sensitive information like passwords or session tokens as it can be easily read on a compromised or backed-up device.
