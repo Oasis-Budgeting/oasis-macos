@@ -1,3 +1,7 @@
+## 2026-04-20 - [Insecure HTTP Connection Allowance]
+**Vulnerability:** The API client allowed fallback and explicit configuration of insecure `http://` URLs for network requests, posing a critical risk of transmitting authentication tokens and financial data in plaintext.
+**Learning:** Enforcing secure communication protocols requires both setting safe defaults and strictly rejecting insecure connection attempts. Relying only on defaults allows bypasses if the user or configuration explicitly specifies an insecure protocol.
+**Prevention:** Always use strict fail-closed checks for URL schemes (e.g., `components.scheme?.lowercased() != "https"`) when constructing or resolving API endpoints, failing hard with a descriptive error when insecure protocols are detected.
 ## 2026-03-07 - [Insecure Default URL Scheme]
 **Vulnerability:** The API client defaulted to `http` for network requests when a URL scheme was omitted, risking unencrypted transmission of sensitive data and credentials.
 **Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.
