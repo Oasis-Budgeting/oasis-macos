@@ -86,8 +86,8 @@ Open:
 
 The app stores connection settings using `@AppStorage` keys:
 
-- `bb.serverURL`
-- `bb.authToken`
+- `oasis.serverURL`
+- `oasis.authToken`
 
 Default server URL in current code:
 
@@ -95,12 +95,15 @@ Default server URL in current code:
 
 Connection behavior:
 
-- If server URL has no scheme, the client assumes `http`
+- The client strictly requires an `https` scheme for secure communication with external servers.
+- Local development addresses (`localhost`, `127.0.0.1`, `192.168.*`, `10.*`) are permitted to use `http` or will fallback to `http` if no scheme is provided.
 - If base URL does not end with `/api`, the client auto-prefixes `/api`
 
 Examples:
 
-- `http://localhost:3003` -> requests sent to `http://localhost:3003/api/...`
+- `localhost:3003` -> requests sent to `http://localhost:3003/api/...`
+- `http://192.168.0.105:3003` -> requests sent to `http://192.168.0.105:3003/api/...`
+- `example.com` -> requests sent to `https://example.com/api/...`
 - `https://example.com/api` -> requests sent to `https://example.com/api/...`
 
 ## Backend API Surface Used by the App
@@ -173,11 +176,11 @@ If these are missing, live E2E tests are skipped intentionally.
 - `Connect to your Oasis server first.`
   - Add a valid token in app Settings, then retry Sync.
 - `Server URL is invalid.`
-  - Verify host/port format (for example `http://localhost:3003`).
+  - Verify host/port format and that external URLs use the `https` scheme.
 - `Could not decode server response.`
   - Backend payload shape likely differs from client models; verify API contract.
 - App appears disconnected after relaunch
-  - Confirm `bb.serverURL` and `bb.authToken` are persisted and not empty.
+  - Confirm `oasis.serverURL` and `oasis.authToken` are persisted and not empty.
 
 ## Development Notes
 
