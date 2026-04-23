@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-05-24 - [Unencrypted Credential Transmission Risk]
+**Vulnerability:** The API client permitted the transmission of API requests over unencrypted HTTP for external production URLs if the scheme was omitted, which would expose JWT tokens in plaintext.
+**Learning:** Defaulting to HTTP or failing to enforce HTTPS allows credentials to be transmitted insecurely over the network. Scheme enforcement must explicitly validate that the parsed protocol is secure ("https").
+**Prevention:** Strictly enforce a whitelist for insecure HTTP connection (only allowing local development IPs). All other external connections must validate that the URL scheme is strictly HTTPS, failing closed if it is not.
