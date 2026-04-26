@@ -95,8 +95,9 @@ Default server URL in current code:
 
 Connection behavior:
 
-- If server URL has no scheme, the client assumes `http`
+- If server URL has no scheme, the client assumes `https`
 - If base URL does not end with `/api`, the client auto-prefixes `/api`
+- HTTP is only permitted for local network addresses (`localhost`, `127.0.0.1`, `192.168.*.*`). External endpoints must use HTTPS.
 
 Examples:
 
