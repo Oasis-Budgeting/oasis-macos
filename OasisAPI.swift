@@ -634,9 +634,7 @@ struct OasisAPIClient {
         includeToken: Bool = true,
         includeBody: Bool = true
     ) async throws -> Response {
-        guard let url = makeURL(path: path) else {
-            throw OasisAPIError.invalidBaseURL
-        }
+        let url = try makeURL(path: path)
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -672,17 +670,43 @@ struct OasisAPIClient {
         }
     }
 
-    private func makeURL(path: String) -> URL? {
-        guard var components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return nil
+    private func makeURL(path: String) throws -> URL {
+        var rawURL = connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !rawURL.contains("://") {
+            rawURL = "https://" + rawURL
+        }
+
+        guard var components = URLComponents(string: rawURL) else {
+            throw OasisAPIError.invalidBaseURL
         }
 
         if components.scheme == nil {
             components.scheme = "https"
         }
 
+        // Sentinel Security Fix: Enforce HTTPS, whitelist only local IPs for HTTP
+        if components.scheme?.lowercased() != "https" {
+            let host = components.host?.lowercased() ?? ""
+            let isLocal = host == "localhost" ||
+                          host == "127.0.0.1" ||
+                          host == "[::1]" ||
+                          host.hasSuffix(".local") ||
+                          host.hasPrefix("192.168.") ||
+                          host.hasPrefix("10.") ||
+                          (host.hasPrefix("172.") && {
+                              let parts = host.split(separator: ".")
+                              if parts.count >= 2, let secondOctet = Int(parts[1]) {
+                                  return (16...31).contains(secondOctet)
+                              }
+                              return false
+                          }())
+            if !isLocal {
+                throw OasisAPIError.server("Insecure connections (HTTP) are not allowed.")
+            }
+        }
+
         guard var baseURL = components.url else {
-            return nil
+            throw OasisAPIError.invalidBaseURL
         }
 
         if baseURL.path.hasSuffix("/") {
