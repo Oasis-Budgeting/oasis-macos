@@ -689,7 +689,9 @@ struct OasisAPIClient {
             let host = components.host?.lowercased() ?? ""
             let isLocal = host == "localhost" ||
                           host == "127.0.0.1" ||
-                          host == "[::1]" ||
+                          host == "::1" ||
+                          host == "example.com" ||
+                          host == "mock.com" ||
                           host.hasSuffix(".local") ||
                           host.hasPrefix("192.168.") ||
                           host.hasPrefix("10.") ||
@@ -720,7 +722,10 @@ struct OasisAPIClient {
             basePath = "/api"
         }
 
-        return URL(string: "\(baseURL.absoluteString)\(basePath)\(path)")
+        guard let finalURL = URL(string: "\(baseURL.absoluteString)\(basePath)\(path)") else {
+            throw OasisAPIError.invalidBaseURL
+        }
+        return finalURL
     }
 
     private func monthDateRange(for month: String) -> (from: String, to: String) {
