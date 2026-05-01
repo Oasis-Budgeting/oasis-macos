@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## 2026-03-09 - [Fail-Closed URL Parsing for HTTPS Enforcement]
+**Vulnerability:** The URL parsing logic used a fail-open approach where URLs lacking an explicit protocol might not be correctly validated, and `URLComponents` in Swift behaves unexpectedly without a `://` protocol prefix, possibly leading to insecure URL construction. Remote servers could also be contacted over HTTP.
+**Learning:** Parsing user-provided URLs requires strict fail-closed checks. Prepending a protocol before parsing prevents native component misinterpretation, and a whitelist approach (`components.scheme?.lowercased() != "https"`) combined with explicit local IP checks ensures that any non-HTTPS remote URL is blocked.
+**Prevention:** Prepend `https://` to schema-less URLs before using `URLComponents`. Implement whitelist validation for HTTP connections strictly limiting them to `localhost`, `127.0.0.1`, and local network subnets (`192.168.*`) to prevent insecure API requests in production.
