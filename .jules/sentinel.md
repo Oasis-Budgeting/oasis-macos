@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-05-18 - [Fail-Closed URL Scheme Validation and Parsing]
+**Vulnerability:** The API client blindly trusted `http://` for external endpoints and incorrectly parsed URLs without a scheme by using `URLComponents(string:)`, which treats the segment before the colon as the scheme.
+**Learning:** `URLComponents(string:)` will misinterpret IP addresses like `192.168.0.1:3000` because `192.168.0.1` is seen as the scheme. Additionally, security checks on schemes must be fail-closed, meaning explicitly allowing local hosts while denying any other non-https remote connections.
+**Prevention:** Always prepend a scheme before parsing if missing to avoid `URLComponents` bugs. Ensure HTTPS enforcement uses a strict whitelist for local addresses rather than a blacklist of `http`.
