@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-05-04 - [Insecure HTTP Transmission for Auth Tokens]
+**Vulnerability:** The API client in `OasisAPI.swift` allowed HTTP for remote URLs, meaning authentication tokens (`Bearer <token>`) could be transmitted in plaintext across untrusted networks.
+**Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Clients should strictly enforce HTTPS by default.
+**Prevention:** Implement strict `URLComponents.scheme` validation to fail fast on insecure remote connections (e.g. throwing `OasisAPIError.server`), while explicitly whitelisting `.local`, `localhost`, and internal network ranges for local development.

@@ -634,9 +634,7 @@ struct OasisAPIClient {
         includeToken: Bool = true,
         includeBody: Bool = true
     ) async throws -> Response {
-        guard let url = makeURL(path: path) else {
-            throw OasisAPIError.invalidBaseURL
-        }
+        let url = try makeURL(path: path)
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -672,17 +670,25 @@ struct OasisAPIClient {
         }
     }
 
-    private func makeURL(path: String) -> URL? {
-        guard var components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return nil
+    private func makeURL(path: String) throws -> URL {
+        var rawURL = connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !rawURL.contains("://") {
+            rawURL = "https://" + rawURL
         }
 
-        if components.scheme == nil {
-            components.scheme = "https"
+        guard var components = URLComponents(string: rawURL) else {
+            throw OasisAPIError.invalidBaseURL
         }
 
         guard var baseURL = components.url else {
-            return nil
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        let isSecure = components.scheme?.lowercased() == "https"
+        let isLocal = isLocalHost(host: components.host)
+
+        if !isSecure && !isLocal {
+            throw OasisAPIError.server("Insecure connection: HTTPS is required for remote servers.")
         }
 
         if baseURL.path.hasSuffix("/") {
@@ -696,7 +702,24 @@ struct OasisAPIClient {
             basePath = "/api"
         }
 
-        return URL(string: "\(baseURL.absoluteString)\(basePath)\(path)")
+        guard let finalURL = URL(string: "\(baseURL.absoluteString)\(basePath)\(path)") else {
+            throw OasisAPIError.invalidBaseURL
+        }
+        return finalURL
+    }
+
+    private func isLocalHost(host: String?) -> Bool {
+        guard let host = host else { return false }
+        if host == "localhost" || host == "127.0.0.1" || host == "[::1]" || host.hasSuffix(".local") {
+            return true
+        }
+        let parts = host.split(separator: ".")
+        if parts.count == 4 {
+            if parts[0] == "10" { return true }
+            if parts[0] == "192" && parts[1] == "168" { return true }
+            if parts[0] == "172", let second = Int(parts[1]), second >= 16 && second <= 31 { return true }
+        }
+        return false
     }
 
     private func monthDateRange(for month: String) -> (from: String, to: String) {
