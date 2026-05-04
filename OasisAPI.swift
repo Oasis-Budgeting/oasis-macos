@@ -680,7 +680,7 @@ struct OasisAPIClient {
             throw OasisAPIError.invalidBaseURL
         }
 
-        guard let baseURL = components.url else {
+        guard var baseURL = components.url else {
             throw OasisAPIError.invalidBaseURL
         }
 
