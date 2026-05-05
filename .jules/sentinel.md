@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-03-08 - [Insecure String Prefix URL Validation]
+**Vulnerability:** The RFC1918 validation logic initially used string `hasPrefix("10.")` and `hasPrefix("192.168.")` to check for private IPs. This inadvertently allowed public domains like `10.com` or `192.168.org` to bypass the security check.
+**Learning:** Checking URL hosts or IP ranges with simple string prefix matching is inherently flawed and can be bypassed with crafted domain names that start with the prefix.
+**Prevention:** When validating IP addresses, parse the host into its constituent octets and validate them numerically to avoid string matching vulnerabilities.
