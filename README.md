@@ -91,17 +91,18 @@ The app stores connection settings using `@AppStorage` keys:
 
 Default server URL in current code:
 
-- `http://192.168.0.105:3003`
+- `""` (Empty string, users must provide their server URL)
 
 Connection behavior:
 
-- If server URL has no scheme, the client assumes `http`
+- If server URL has no scheme, the client assumes `https` by default. `http` is explicitly restricted to local network domains and IP addresses to enforce secure connections over the public internet.
 - If base URL does not end with `/api`, the client auto-prefixes `/api`
 
 Examples:
 
-- `http://localhost:3003` -> requests sent to `http://localhost:3003/api/...`
-- `https://example.com/api` -> requests sent to `https://example.com/api/...`
+- `http://localhost:3003` -> requests sent to `http://localhost:3003/api/...` (Allowed: local network)
+- `https://example.com/api` -> requests sent to `https://example.com/api/...` (Allowed: secure HTTPS)
+- `http://example.com` -> Rejected: insecure connections not allowed outside local network.
 
 ## Backend API Surface Used by the App
 
