@@ -14,3 +14,12 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-05-18 - [Insecure URL Scheme Parsing due to Missing `://`]
+**Vulnerability:** URLs constructed without a scheme (e.g., `192.168.0.105:3000`) were improperly parsed by `URLComponents` in Swift, causing the part before the colon to be misinterpreted as the scheme. This could lead to security validation bypasses or malformed requests.
+**Learning:** `URLComponents` behaves unpredictably when the scheme syntax (`://`) is completely missing from user-provided input.
+**Prevention:** Always prepend a default scheme (e.g., `https://`) to raw URL strings that lack `://` before initializing `URLComponents` to ensure accurate and secure component extraction.
+
+## 2024-05-18 - [Insecure Local Network Whitelist via String Prefix Matching]
+**Vulnerability:** Private IPv4 addresses were previously verified using unsafe string prefixes (like `.hasPrefix("10.")`). This allowed malicious remote hosts like `10.com` to bypass HTTP security restrictions.
+**Learning:** String prefix matching is inherently flawed for network address validation, as it fails to distinguish between IP octets and domain name components.
+**Prevention:** Validate IP addresses by strictly splitting the string into numerical octets and evaluating each component independently (e.g., `10.0.0.0/8`, `192.168.0.0/16`).
