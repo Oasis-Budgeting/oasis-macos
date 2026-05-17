@@ -45,7 +45,7 @@ enum TokenManager {
 }
 
 struct ContentView: View {
-    @AppStorage("oasis.serverURL") private var storedServerURL = "http://192.168.0.105:3003"
+    @AppStorage("oasis.serverURL") private var storedServerURL = ""
     @State private var storedAuthToken = TokenManager.token
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -1624,6 +1624,7 @@ struct ContentView: View {
         defer {
             isAuthenticating = false
             formPassword = ""
+            formToken = ""
         }
 
         do {
@@ -1642,6 +1643,9 @@ struct ContentView: View {
 
     @MainActor
     private func connectWithToken() async {
+        defer {
+            formToken = ""
+        }
         storedServerURL = formServerURL.trimmingCharacters(in: .whitespacesAndNewlines)
         storedAuthToken = formToken.trimmingCharacters(in: .whitespacesAndNewlines)
         TokenManager.token = storedAuthToken
