@@ -86,21 +86,23 @@ Open:
 
 The app stores connection settings using `@AppStorage` keys:
 
-- `bb.serverURL`
-- `bb.authToken`
+- `oasis.serverURL`
+- `oasis.authToken`
 
 Default server URL in current code:
 
-- `http://192.168.0.105:3003`
+- `""` (Empty by default to prevent insecure connections)
 
 Connection behavior:
 
-- If server URL has no scheme, the client assumes `http`
+- If server URL has no scheme, the client assumes `https` by default.
+- Insecure HTTP connections (`http://`) are strictly blocked unless connecting to a local network address (e.g. `localhost`, `127.0.0.1`, `192.168.x.x`, `.local`).
 - If base URL does not end with `/api`, the client auto-prefixes `/api`
 
 Examples:
 
 - `http://localhost:3003` -> requests sent to `http://localhost:3003/api/...`
+- `example.com/api` -> requests sent to `https://example.com/api/...`
 - `https://example.com/api` -> requests sent to `https://example.com/api/...`
 
 ## Backend API Surface Used by the App
