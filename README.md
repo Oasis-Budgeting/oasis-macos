@@ -91,7 +91,7 @@ The app stores connection settings using `@AppStorage` keys:
 
 Default server URL in current code:
 
-- `http://192.168.0.105:3003`
+- `""` (empty string)
 
 Connection behavior:
 
