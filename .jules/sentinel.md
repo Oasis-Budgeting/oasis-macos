@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-03-08 - [Insecure URL Validation via Optional Binding Unused Variables]
+**Vulnerability:** Swift compiler warnings due to unused variables in IP validation logic (e.g., `let p2 = Int(parts[2])` where `p2` is never read).
+**Learning:** In Swift, assigning a parsed value to a variable using `let` or `var` inside a `guard` or `if let` statement issues a compiler warning if that variable is never accessed. When validating strings purely by ensuring they can cast to a specific type without needing the numeric value downstream, standard named variables clutter code and trigger compilation warnings.
+**Prevention:** Use the wildcard assignment `let _ = Type(value)` (e.g., `let _ = Int(parts[2])`) to enforce casting for validation without capturing the value, preventing unnecessary compiler warnings while retaining robust boundary checks.
