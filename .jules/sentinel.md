@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-05-22 - [Critical] Bypass of HTTPS Protocol Enforcement via Empty Scheme
+**Vulnerability:** The client incorrectly relied on `URLComponents(string:)` and missing scheme check without handling the case where URLs missing `://` will be parsed by `URLComponents` to treat the IP address or host as the scheme (e.g. `192.168.0.105:3000` sets scheme to `192.168.0.105`). When a fallback to `https://` was appended after, it broke validations or was not appended securely.
+**Learning:** `URLComponents` behaves unexpectedly for inputs lacking a scheme `://`. It blindly takes the prefix before the colon.
+**Prevention:** Always prepend `https://` or `http://` explicitly by checking `if !urlString.contains("://")` before passing the string to `URLComponents`.
