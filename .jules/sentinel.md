@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-05-23 - [Insecure Localhost Validation Bypass]
+**Vulnerability:** The HTTP whitelist logic relied on `URLComponents.host`, but failed to safely fallback or validate properly if `.scheme` was explicitly forced to `https` when no scheme was present. Additionally, C-interop tools like `inet_pton` couldn't be easily verified for IP validation in constrained environments without a compiler.
+**Learning:** URL validation algorithms must gracefully manage both bracketed IPv6 strings (as `URLComponents` strips them) and custom string-based IP validation when native networking tools are unavailable. Scheme enforcement needs a fail-closed architecture to prevent insecure downgrade attacks on remote endpoints.
+**Prevention:** Implement custom string-splitting logic for IPv4 fallback and explicitly manage the `http` vs `https` check with strict fail-closed evaluations (`!= "https"` triggers the whitelist check).
