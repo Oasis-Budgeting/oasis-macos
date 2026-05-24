@@ -91,11 +91,11 @@ The app stores connection settings using `@AppStorage` keys:
 
 Default server URL in current code:
 
-- `http://192.168.0.105:3003`
+- `""` (Empty string)
 
 Connection behavior:
 
-- If server URL has no scheme, the client assumes `http`
+- If server URL has no scheme, the client assumes `https`
 - If base URL does not end with `/api`, the client auto-prefixes `/api`
 
 Examples:
