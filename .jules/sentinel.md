@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2026-03-08 - [Insecure URL Validation Fail-Open Error]
+**Vulnerability:** URL validation scheme checking previously allowed arbitrary schemes and did not securely enforce HTTPS connections when returning URLs optionally, failing open on malformed strings.
+**Learning:** URL logic should fail closed and propagate validation errors by explicitly throwing them rather than failing silently with optionals.
+**Prevention:** Utilize 'throws' for URL construction functions, validate fail-closed explicitly, and prepend 'https://' aggressively.
