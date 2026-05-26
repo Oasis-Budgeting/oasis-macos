@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## 2025-02-28 - Secure URL Handling and Validations
+**Vulnerability:** Weak external URLs allowed connections via HTTP leading to possible unencrypted traffic. Missing scheme meant a host component can be parsed as a scheme causing silent failure on missing schemes and allowing http bypass via domains mapping.
+**Learning:** In Swift, `URLComponents(string:)` will misinterpret missing schemes before colons. It's important to strictly append "https://" early when `://` is missing to avoid implicit bypass. HTTP connection checks must have a strict fail-closed whitelist mechanism matching literal properties accurately (e.g., ipv6 removing brackets)
+**Prevention:** Prepended `https://` if no protocol separator exists, explicit URL verification against https, and a specific local network whitelist method `isLocalNetwork` used for fallback to HTTP only for localhost and private IP subnets.
