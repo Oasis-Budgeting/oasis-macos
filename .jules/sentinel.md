@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## 2024-05-20 - Insecure Default and Improper Scheme Checking
+**Vulnerability:** The application defaulted to an insecure HTTP remote connection (`http://192.168.0.105:3003`) and allowed bypassing HTTPS requirements for any server missing `://` or explicitly failing optional unwraps on the base URL instead of checking protocol schemes directly.
+**Learning:** `URLComponents(string:)` will incorrectly parse "192.168.0.105:3003" not as an IP with a port, but with "192.168.0.105" as the scheme if `://` is missing. This bypasses typical fail-closed logic unless `https://` is explicitly prepended first. Also, setting default endpoints for local IP addresses introduces cleartext transmission exposure if deployed remotely.
+**Prevention:** Always initialize empty defaults for sensitive values. Prepend default schemes (`https://`) before initializing `URLComponents` if a full URI is not provided. Enforce "fail-closed" scheme checks throwing explicit localized security errors rather than silently bypassing validation.
