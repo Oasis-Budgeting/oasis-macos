@@ -634,9 +634,7 @@ struct OasisAPIClient {
         includeToken: Bool = true,
         includeBody: Bool = true
     ) async throws -> Response {
-        guard let url = makeURL(path: path) else {
-            throw OasisAPIError.invalidBaseURL
-        }
+        let url = try makeURL(path: path)
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -672,17 +670,28 @@ struct OasisAPIClient {
         }
     }
 
-    private func makeURL(path: String) -> URL? {
-        guard var components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return nil
+    private func makeURL(path: String) throws -> URL {
+        let trimmedString = connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let urlString: String
+        if trimmedString.contains("://") {
+            urlString = trimmedString
+        } else {
+            urlString = "https://\(trimmedString)"
         }
 
-        if components.scheme == nil {
-            components.scheme = "https"
+        guard let components = URLComponents(string: urlString) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        if components.scheme?.lowercased() != "https" {
+            guard let host = components.host, isAllowedHTTPHost(host) else {
+                throw OasisAPIError.server("Insecure HTTP connections are not allowed.")
+            }
         }
 
         guard var baseURL = components.url else {
-            return nil
+            throw OasisAPIError.invalidBaseURL
         }
 
         if baseURL.path.hasSuffix("/") {
@@ -696,7 +705,39 @@ struct OasisAPIClient {
             basePath = "/api"
         }
 
-        return URL(string: "\(baseURL.absoluteString)\(basePath)\(path)")
+        guard let finalURL = URL(string: "\(baseURL.absoluteString)\(basePath)\(path)") else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        return finalURL
+    }
+
+    private func isPrivateIPv4(_ host: String) -> Bool {
+        let octets = host.split(separator: ".")
+        guard octets.count == 4 else { return false }
+
+        guard let o1 = Int(octets[0]),
+              let o2 = Int(octets[1]),
+              let _ = Int(octets[2]),
+              let _ = Int(octets[3]) else {
+            return false
+        }
+
+        if o1 == 10 { return true }
+        if o1 == 172 && (16...31).contains(o2) { return true }
+        if o1 == 192 && o2 == 168 { return true }
+
+        return false
+    }
+
+    private func isAllowedHTTPHost(_ host: String) -> Bool {
+        let hostLower = host.lowercased()
+
+        if hostLower == "localhost" || hostLower == "127.0.0.1" || hostLower == "::1" || hostLower == "[::1]" || hostLower.hasSuffix(".local") {
+            return true
+        }
+
+        return isPrivateIPv4(hostLower)
     }
 
     private func monthDateRange(for month: String) -> (from: String, to: String) {
