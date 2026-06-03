@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-03-08 - [Insecure Plaintext Network Transmissions]
+**Vulnerability:** The `OasisAPIClient` failed to enforce HTTPS for external remote connections, defaulting to HTTP or allowing user-configured HTTP URLs, risking plaintext transmission of credentials and financial data over insecure networks.
+**Learning:** Automatically defaulting to `https` is insufficient if the user explicitly configures `http://`. A strict fail-closed whitelist must be used to block non-HTTPS traffic entirely unless communicating with a verified local network address (like `localhost` or `192.168.x.x`).
+**Prevention:** Implement an explicit network scheme validation boundary (e.g., in `makeURL`) that throws a security error when insecure connections are attempted against remote domains, while safely preserving developer workflows by whitelisting local IP spaces.
