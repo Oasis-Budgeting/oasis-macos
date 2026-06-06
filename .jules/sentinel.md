@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## $(date +%Y-%m-%d) - Enforce HTTPS and Fix URLComponents Bypass
+**Vulnerability:** The API client allowed unrestricted `http://` connections to any remote server and possessed a bug where URLs without a scheme (e.g. `192.168.0.105:3003`) were parsed incorrectly by `URLComponents`, treating the host portion as the scheme and bypassing validation checks. This could enable Server-Side Request Forgery (SSRF) or man-in-the-middle attacks on external networks.
+**Learning:** `URLComponents(string:)` behavior is highly sensitive to missing schemes, and simple `nil` fallback checks (e.g., `if components.scheme == nil`) do not catch cases where the scheme is improperly parsed from the IP/domain.
+**Prevention:** Always prepend a scheme explicitly if `://` is not present before passing a string to `URLComponents`. Enforce a strict, fail-closed validation on the parsed scheme (`https`) and restrict `http` exclusively to manually validated, locally-scoped networks using comprehensive IPv4 octet parsing.
