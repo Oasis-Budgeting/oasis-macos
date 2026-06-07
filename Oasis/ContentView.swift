@@ -1642,6 +1642,9 @@ struct ContentView: View {
 
     @MainActor
     private func connectWithToken() async {
+        defer {
+            formToken = ""
+        }
         storedServerURL = formServerURL.trimmingCharacters(in: .whitespacesAndNewlines)
         storedAuthToken = formToken.trimmingCharacters(in: .whitespacesAndNewlines)
         TokenManager.token = storedAuthToken
