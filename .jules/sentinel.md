@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2026-06-09 - [Insecure Scheme Bypass via Swift URLComponents]
+**Vulnerability:** The API client defaulted to prepending "https" via `URLComponents.scheme = "https"` only if the scheme was omitted. However, `URLComponents(string:)` will incorrectly parse standard schema-less strings like `192.168.0.1:3000` by assuming the `192.168.0.1` segment is a scheme before the colon. This led to misconfigurations and failed URL generation.
+**Learning:** Mutating the scheme property on a `URLComponents` instance initialized from a schema-less host string can result in silently broken URLs (e.g. `https:example.com`).
+**Prevention:** Explicitly check for the presence of a scheme delimiter (e.g., `://`) in the raw string and prepend `https://` *before* initializing `URLComponents`.
