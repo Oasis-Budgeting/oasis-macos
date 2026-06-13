@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## 2024-05-28 - Incomplete Optional Binding in Validation Logic
+**Vulnerability:** In `OasisAPI.swift`, a security check `isPrivateIPv4` attempted to validate IPv4 octets using standalone optional assignments like `let _ = Int(parts[2])`. Because Swift allows `let _ = nil` without throwing an error, this check bypassed non-numeric IP components entirely, allowing domains like `10.evil.hacker.com` to bypass localhost/private IP whitelists.
+**Learning:** Using `let _ = <Optional>` outside of a conditional binding (e.g., `guard let`) effectively evaluates to a successful non-operation, providing zero validation. The compiler permits this because discarding `nil` is syntactically valid.
+**Prevention:** Always use `guard let _ = ... else { return false }` or explicitly check `!= nil` when using Swift optionals to perform structural validation.
