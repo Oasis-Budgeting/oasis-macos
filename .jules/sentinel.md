@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-06-14 - [Insecure Cleartext Transmission due to Lack of HTTPS Enforcement]
+**Vulnerability:** The API client allowed remote network requests to proceed over unencrypted `HTTP` if explicitly provided by the user in the server URL configuration.
+**Learning:** Permitting HTTP for remote API connections exposes all transmitted data, including JWT tokens and financial records, to interception via Man-in-the-Middle (MitM) attacks.
+**Prevention:** Enforce HTTPS strictly for all remote connections at the URL validation boundary, while explicitly whitelisting safe local development hosts (e.g., `localhost`, `127.0.0.1`, RFC 1918 networks).
