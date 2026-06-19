@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-03-08 - [Insecure Default URL Scheme & Lack of HTTPS Enforcement]
+**Vulnerability:** The API client defaulted to `http` when no scheme was provided, and allowed plain `HTTP` connections to any domain without restriction. This exposed credentials (e.g., via the Authorization Bearer header) and sensitive financial data over insecure networks.
+**Learning:** Defaulting to plaintext HTTP can easily expose authentication tokens and financial data over insecure networks. Furthermore, developers must strictly validate URL schemes to ensure communication to external resources is encrypted.
+**Prevention:** Always default to `https://` when constructing URLs from user input that lacks an explicit scheme. Implement a fail-closed validation check that enforces HTTPS unless the host is a known local network address (e.g., `localhost`, `127.0.0.1`, RFC 1918 Private IP ranges).
