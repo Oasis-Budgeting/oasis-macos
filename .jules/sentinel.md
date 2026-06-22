@@ -14,3 +14,8 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+
+## 2026-06-22 - [URLComponents Parsing & IPv4 Validation Bypass]
+**Vulnerability:** URLs lacking a scheme were incorrectly parsed by `URLComponents`, treating the pre-colon segment as the scheme. Furthermore, insecure HTTP connections were not strictly whitelisted, and string matching (like `.hasPrefix`) could be abused to bypass RFC1918 private IP validation (e.g., `10.com` matching `10.`).
+**Learning:** `URLComponents(string:)` is not resilient against scheme-less URLs and will misinterpret formats like `192.168.1.1:3000`. IPv4 validation must strictly enforce numeric octet parsing to prevent prefix-matching bypasses.
+**Prevention:** Always prepend a default scheme (e.g., `https://`) before passing user input to `URLComponents`. When validating IPv4 addresses from strings, split by `.` and explicitly cast all four components to integers to guarantee correct numerical evaluation instead of relying on string operations.
