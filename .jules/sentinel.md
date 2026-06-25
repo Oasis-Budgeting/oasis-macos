@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## $(date +%Y-%m-%d) - [Secure State Clearing in SwiftUI]
+**Vulnerability:** Sensitive tokens stored in SwiftUI `@State` properties remained in memory post-usage.
+**Learning:** Declarative state doesn't inherently clean itself up when it goes out of context. Memory retention of plaintext secrets can increase attack surface via memory dumps.
+**Prevention:** Use a `defer { ... }` block to explicitly clear sensitive `@State` variables (e.g. `formToken = ""`) within authentication routines to limit exposure lifetime, even if functions exit early.
