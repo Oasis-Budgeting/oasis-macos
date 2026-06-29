@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2025-02-28 - Missing HTTPS enforcement on API calls
+**Vulnerability:** The app allowed sending the JWT authentication token over plain HTTP to any external server if the user configured a malicious or incorrect server URL.
+**Learning:** URLComponents relies on the scheme to parse URLs securely. The app implicitly allowed insecure HTTP connections since it did not fail securely on non-HTTPS URL schemes.
+**Prevention:** Implement fail-closed validation on network connections, especially when verifying URL scheme properties for secure protocol enforcement.
