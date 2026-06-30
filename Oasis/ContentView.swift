@@ -1624,6 +1624,7 @@ struct ContentView: View {
         defer {
             isAuthenticating = false
             formPassword = ""
+            formToken = ""
         }
 
         do {
@@ -1632,7 +1633,6 @@ struct ContentView: View {
             storedServerURL = formServerURL.trimmingCharacters(in: .whitespacesAndNewlines)
             storedAuthToken = loginResponse.token
             TokenManager.token = loginResponse.token
-            formToken = loginResponse.token
             showConnectionSheet = false
             await refreshData()
         } catch {
@@ -1642,6 +1642,7 @@ struct ContentView: View {
 
     @MainActor
     private func connectWithToken() async {
+        defer { formToken = "" }
         storedServerURL = formServerURL.trimmingCharacters(in: .whitespacesAndNewlines)
         storedAuthToken = formToken.trimmingCharacters(in: .whitespacesAndNewlines)
         TokenManager.token = storedAuthToken
