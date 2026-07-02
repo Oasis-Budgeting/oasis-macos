@@ -634,9 +634,7 @@ struct OasisAPIClient {
         includeToken: Bool = true,
         includeBody: Bool = true
     ) async throws -> Response {
-        guard let url = makeURL(path: path) else {
-            throw OasisAPIError.invalidBaseURL
-        }
+        let url = try makeURL(path: path)
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -672,17 +670,52 @@ struct OasisAPIClient {
         }
     }
 
-    private func makeURL(path: String) -> URL? {
-        guard var components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return nil
+    private func isLocalNetworkHost(_ host: String) -> Bool {
+        let lowerHost = host.lowercased()
+        if lowerHost == "localhost" || lowerHost == "127.0.0.1" || lowerHost == "[::1]" || lowerHost == "::1" {
+            return true
+        }
+        if lowerHost.hasSuffix(".local") {
+            return true
+        }
+
+        let parts = lowerHost.split(separator: ".")
+        if parts.count == 4 {
+            if let p0 = Int(parts[0]), let p1 = Int(parts[1]), let p2 = Int(parts[2]), let p3 = Int(parts[3]) {
+                if p0 == 10 { return true }
+                if p0 == 192 && p1 == 168 { return true }
+                if p0 == 172 && p1 >= 16 && p1 <= 31 { return true }
+            }
+        }
+        return false
+    }
+
+    private func makeURL(path: String) throws -> URL {
+        var urlString = connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !urlString.contains("://") {
+            urlString = "https://" + urlString
+        }
+
+        guard var components = URLComponents(string: urlString) else {
+            throw OasisAPIError.invalidBaseURL
         }
 
         if components.scheme == nil {
             components.scheme = "https"
         }
 
+        if let scheme = components.scheme?.lowercased(), scheme != "https" {
+            if scheme == "http" {
+                if !isLocalNetworkHost(components.host ?? "") {
+                    throw OasisAPIError.server("Insecure HTTP connections are only allowed for local network addresses.")
+                }
+            } else {
+                throw OasisAPIError.server("Unsupported URL scheme. Please use HTTPS.")
+            }
+        }
+
         guard var baseURL = components.url else {
-            return nil
+            throw OasisAPIError.invalidBaseURL
         }
 
         if baseURL.path.hasSuffix("/") {
@@ -696,7 +729,10 @@ struct OasisAPIClient {
             basePath = "/api"
         }
 
-        return URL(string: "\(baseURL.absoluteString)\(basePath)\(path)")
+        guard let finalURL = URL(string: "\(baseURL.absoluteString)\(basePath)\(path)") else {
+            throw OasisAPIError.invalidBaseURL
+        }
+        return finalURL
     }
 
     private func monthDateRange(for month: String) -> (from: String, to: String) {
