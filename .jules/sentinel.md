@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2026-03-09 - [Insecure Scheme Bypasses]
+**Vulnerability:** The HTTP whitelist logic previously used `components.scheme?.lowercased() == "http"` or lacked strict URL validation checks when parsing local hosts, creating a bypass vector if omitted schemes allowed plaintext access, or if `hasPrefix("10.")` was used allowing domains like `10.com`.
+**Learning:** Checking for insecurities via a blacklist approach (checking if it *is* HTTP) or weak parsing (prefix matching IPs) introduces bypasses. A robust implementation must enforce a whitelist approach (fail if *not* HTTPS) with exceptions carefully crafted for specific, strictly-validated local host domains and IP ranges manually verified per-octet.
+**Prevention:** Use a fail-closed schema (e.g. `scheme != "https"`) and strictly validate 4-octet Private IPv4 structures using integer casting instead of naive string `.hasPrefix()`.
