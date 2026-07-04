@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2026-03-07 - [Insecure URL Components Parsing]
+**Vulnerability:** URLs lacking an explicit `://` scheme separator before being parsed with `URLComponents(string:)` cause the component parser to interpret the hostname (or the segment preceding the first colon) as the scheme instead, leading to potential security check bypasses.
+**Learning:** `URLComponents` does not default to or infer schemas. Moreover, the `.scheme` property maintains the original string's case, which can lead to case-sensitivity bypasses (e.g. `HTTP://` instead of `http://`).
+**Prevention:** Always manually ensure a schema exists (e.g., prepending `https://` if `://` is not found) before passing user-supplied URLs to `URLComponents`. When validating schemas (like enforcing HTTPS), explicitly convert the parsed `.scheme` to lowercase (`.lowercased()`) or perform a case-insensitive comparison.
