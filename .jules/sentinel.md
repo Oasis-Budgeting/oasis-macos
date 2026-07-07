@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-03-24 - [Insecure HTTP Usage on Non-Local Networks]
+**Vulnerability:** The API client allowed HTTP connections to non-local network hosts (e.g., public internet), risking unencrypted transmission of sensitive data and credentials.
+**Learning:** HTTP should only be permitted for local network addresses (e.g., localhost, private IPv4, loopback, `.local`). All other connections must enforce strict fail-closed HTTPS validation.
+**Prevention:** Implement rigorous host checks before permitting HTTP, explicitly throwing a security error when an insecure protocol is attempted with a non-local host. Always default to HTTPS for schemeless URLs.
