@@ -634,9 +634,7 @@ struct OasisAPIClient {
         includeToken: Bool = true,
         includeBody: Bool = true
     ) async throws -> Response {
-        guard let url = makeURL(path: path) else {
-            throw OasisAPIError.invalidBaseURL
-        }
+        let url = try makeURL(path: path)
 
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -672,17 +670,25 @@ struct OasisAPIClient {
         }
     }
 
-    private func makeURL(path: String) -> URL? {
-        guard var components = URLComponents(string: connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return nil
+    private func makeURL(path: String) throws -> URL {
+        var urlString = connection.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !urlString.contains("://") {
+            urlString = "https://" + urlString
         }
 
-        if components.scheme == nil {
-            components.scheme = "https"
+        guard let components = URLComponents(string: urlString) else {
+            throw OasisAPIError.invalidBaseURL
+        }
+
+        if let scheme = components.scheme?.lowercased(), scheme != "https" {
+            let host = components.host ?? ""
+            if scheme != "http" || !isLocalNetwork(host: host) {
+                throw OasisAPIError.server("Insecure HTTP connections are only permitted for local network addresses.")
+            }
         }
 
         guard var baseURL = components.url else {
-            return nil
+            throw OasisAPIError.invalidBaseURL
         }
 
         if baseURL.path.hasSuffix("/") {
@@ -696,7 +702,39 @@ struct OasisAPIClient {
             basePath = "/api"
         }
 
-        return URL(string: "\(baseURL.absoluteString)\(basePath)\(path)")
+        guard let url = URL(string: "\(baseURL.absoluteString)\(basePath)\(path)") else {
+            throw OasisAPIError.invalidBaseURL
+        }
+        return url
+    }
+
+    private func isLocalNetwork(host: String) -> Bool {
+        let h = host.lowercased()
+        if h == "localhost" || h == "127.0.0.1" || h == "::1" || h == "[::1]" || h.hasSuffix(".local") {
+            return true
+        }
+
+        let octets = h.split(separator: ".")
+        guard octets.count == 4 else { return false }
+
+        guard let first = Int(octets[0]),
+              let second = Int(octets[1]),
+              let _ = Int(octets[2]),
+              let _ = Int(octets[3]) else {
+            return false
+        }
+
+        if first == 10 {
+            return true
+        }
+        if first == 172 && second >= 16 && second <= 31 {
+            return true
+        }
+        if first == 192 && second == 168 {
+            return true
+        }
+
+        return false
     }
 
     private func monthDateRange(for month: String) -> (from: String, to: String) {
