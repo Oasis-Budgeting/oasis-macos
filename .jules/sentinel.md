@@ -14,3 +14,7 @@
 **Vulnerability:** The authentication token `oasis.authToken` was stored in the Keychain without specifying an accessibility attribute (`kSecAttrAccessible`). This could allow the token to be accessed when the device is locked or compromised.
 **Learning:** When saving items to the Keychain, it's crucial to specify an accessibility attribute to ensure the data is only available when necessary (e.g., when the device is unlocked).
 **Prevention:** Always include the `kSecAttrAccessible` key in Keychain storage queries for sensitive data, and set it to `kSecAttrAccessibleWhenUnlocked` (or an appropriate stricter value) to enforce data protection.
+## 2024-07-08 - Enforce HTTPS and Clear Sensitive UI State
+**Vulnerability:** API connection URLs did not enforce HTTPS by default, exposing data to MITM attacks. Also, `formToken` in `ContentView` was not cleared after consumption, leaving sensitive credentials in the UI state.
+**Learning:** `URLComponents` without a scheme can be easily bypassed. Swift String immutability makes zeroing memory impossible, but clearing the UI state is still required to limit exposure.
+**Prevention:** Explicitly enforce HTTPS for external endpoints while whitelisting RFC1918/localhost. Always use `defer { formToken = "" }` when handling sensitive data in Swift views.
